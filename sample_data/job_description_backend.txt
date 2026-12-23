@@ -1,0 +1,18 @@
+We are hiring a Python Django Backend Developer with 2+ years of experience building scalable web applications and REST APIs.
+
+Responsibilities:
+- Design, build, and maintain backend services using Python, Django, and Django REST Framework.
+- Model relational schemas and optimize queries in MySQL and PostgreSQL.
+- Implement secure JWT authentication, role-based authorization, and third-party API integrations.
+- Containerize applications with Docker and deploy services on AWS (EC2, S3, RDS) running Linux.
+- Configure Redis caching, Celery asynchronous task queues, and automated CI/CD pipelines using GitHub Actions.
+- Write clean, maintainable unit tests with Pytest and collaborate closely in an Agile/Scrum team.
+
+Required Skills:
+- Python, Django, Django REST Framework, REST API, SQL, MySQL, PostgreSQL
+- Docker, Git, GitHub Actions, CI/CD, Linux, AWS
+- Redis, Celery, Pytest, Unit Testing, JWT
+- Strong problem solving, communication, and teamwork skills
+
+Education:
+- Bachelor's degree in Computer Science, Information Technology, or a related field.

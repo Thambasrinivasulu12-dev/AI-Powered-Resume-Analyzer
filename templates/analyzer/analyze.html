@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Analyze Resume — AI-Powered Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Analyze Resume Against Job Description</h2>
+      <p class="text-muted small mb-0">
+        Select a saved resume or upload a new PDF/DOCX file, then paste the target job description.
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-sample-jd="backend">
+        <i class="bi bi-magic me-1"></i>Load Sample Backend JD
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-sample-jd="datascience">
+        <i class="bi bi-magic me-1"></i>Load Sample Data Science JD
+      </button>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" data-loading-form="true" data-loading-text="Analyzing with NLP...">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="row g-4">
+      <!-- Left: Resume Source -->
+      <div class="col-lg-5">
+        <div class="app-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><span class="badge bg-primary rounded-pill me-2">1</span>Select Resume</h5>
+
+          <div class="mb-3">
+            <label for="{{ form.existing_resume.id_for_label }}" class="form-label fw-medium">Use a Saved Resume</label>
+            {{ form.existing_resume }}
+            {% if not has_resumes %}
+              <div class="form-text">No saved resumes yet — upload one right below.</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex align-items-center my-3 text-muted small">
+            <hr class="flex-grow-1 m-0" /><span class="px-2 fw-medium">OR UPLOAD NEW</span><hr class="flex-grow-1 m-0" />
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.new_resume_title.id_for_label }}" class="form-label fw-medium">New Resume Label</label>
+            {{ form.new_resume_title }}
+          </div>
+
+          <div class="mb-2">
+            <div class="dropzone-area py-4" data-dropzone="true" data-input-id="{{ form.new_resume_file.id_for_label }}">
+              <i class="bi bi-file-earmark-arrow-up dropzone-icon d-block mb-2" style="font-size: 1.9rem;"></i>
+              <div class="fw-semibold small mb-1">Drop PDF or DOCX here, or click to pick</div>
+              <div class="small text-muted" data-file-label>Max size: 5 MB</div>
+              <div class="d-none">
+                {{ form.new_resume_file }}
+              </div>
+            </div>
+            {% if form.new_resume_file.errors %}
+              <div class="alert alert-danger small mt-2 mb-0 py-2">{{ form.new_resume_file.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="alert alert-light border small mt-4 mb-0">
+            <div class="fw-semibold mb-1"><i class="bi bi-calculator me-1 text-primary"></i>How your score is computed</div>
+            Skill Match (45%) + Keyword Coverage (25%) + TF-IDF Similarity (20%) + Structure &amp; Impact (10%).
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Job Description -->
+      <div class="col-lg-7">
+        <div class="app-card p-4 h-100">
+          <h5 class="fw-bold mb-3"><span class="badge bg-primary rounded-pill me-2">2</span>Target Job Description</h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-7">
+              <label for="{{ form.job_title.id_for_label }}" class="form-label fw-medium">Job Title *</label>
+              {{ form.job_title }}
+              {% if form.job_title.errors %}
+                <div class="text-danger small mt-1">{{ form.job_title.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-5">
+              <label for="{{ form.company.id_for_label }}" class="form-label fw-medium">Company (Optional)</label>
+              {{ form.company }}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.job_description.id_for_label }}" class="form-label fw-medium">Job Description Text *</label>
+            {{ form.job_description }}
+            {% if form.job_description.errors %}
+              <div class="text-danger small mt-1">{{ form.job_description.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">Include the responsibilities, required skills, and preferred qualifications for the most accurate comparison.</div>
+          </div>
+
+          <button type="submit" class="btn btn-brand btn-lg w-100">
+            <i class="bi bi-cpu me-2"></i>Run AI Resume Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

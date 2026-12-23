@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI-Powered Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}</h2>
+      <p class="text-muted mb-0 small">Track your resume uploads, job-matching scores, and top skill gaps.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'analyzer:upload_resume' %}" class="btn btn-outline-brand">
+        <i class="bi bi-cloud-arrow-up me-1"></i>Upload Resume
+      </a>
+      <a href="{% url 'analyzer:analyze' %}" class="btn btn-brand">
+        <i class="bi bi-cpu me-1"></i>New Analysis
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="app-card p-3 h-100 d-flex align-items-center gap-3">
+        <div class="stat-icon icon-indigo"><i class="bi bi-file-earmark-person"></i></div>
+        <div>
+          <div class="text-muted small">Saved Resumes</div>
+          <div class="fs-3 fw-bold lh-1">{{ total_resumes }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="app-card p-3 h-100 d-flex align-items-center gap-3">
+        <div class="stat-icon icon-cyan"><i class="bi bi-clipboard2-data"></i></div>
+        <div>
+          <div class="text-muted small">Analyses Run</div>
+          <div class="fs-3 fw-bold lh-1">{{ total_analyses }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="app-card p-3 h-100 d-flex align-items-center gap-3">
+        <div class="stat-icon icon-amber"><i class="bi bi-speedometer2"></i></div>
+        <div>
+          <div class="text-muted small">Average Score</div>
+          <div class="fs-3 fw-bold lh-1">{{ avg_score|floatformat:1 }}%</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="app-card p-3 h-100 d-flex align-items-center gap-3">
+        <div class="stat-icon icon-emerald"><i class="bi bi-trophy"></i></div>
+        <div>
+          <div class="text-muted small">Best Match</div>
+          <div class="fs-3 fw-bold lh-1">{{ best_score|floatformat:1 }}%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Trend Chart -->
+    <div class="col-lg-8">
+      <div class="app-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-graph-up text-primary me-2"></i>Match Score Trend</h5>
+          <span class="small text-muted">Last 8 reports</span>
+        </div>
+        {% if recent_analyses %}
+          <div style="height: 250px;">
+            <canvas id="scoreTrendChart"></canvas>
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-bar-chart-line fs-1 d-block mb-2 opacity-50"></i>
+            <p class="mb-3">Run your first resume analysis to see your score trend chart here.</p>
+            <a href="{% url 'analyzer:analyze' %}" class="btn btn-sm btn-brand">Run First Analysis</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Top Missing Skills -->
+    <div class="col-lg-4">
+      <div class="app-card p-4 h-100">
+        <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Recurring Skill Gaps</h5>
+        {% if top_missing_skills %}
+          <p class="small text-muted mb-3">Skills most frequently missing across your recent analyses:</p>
+          <div class="d-flex flex-wrap">
+            {% for skill, count in top_missing_skills %}
+              <span class="skill-pill skill-missing">
+                {{ skill }} <span class="badge bg-danger text-white rounded-pill">{{ count }}</span>
+              </span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted small">
+            <i class="bi bi-check2-circle fs-1 d-block mb-2 opacity-50"></i>
+            No recurring missing skills recorded yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Analyses & Saved Resumes -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="app-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Recent Analysis Reports</h5>
+          <a href="{% url 'analyzer:history' %}" class="small text-decoration-none fw-medium">View all &rarr;</a>
+        </div>
+        {% if recent_analyses %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th>Target Role</th>
+                  <th>Resume</th>
+                  <th>Match Score</th>
+                  <th>Date</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in recent_analyses %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ item.job_description.title }}</div>
+                      {% if item.job_description.company %}
+                        <div class="small text-muted">{{ item.job_description.company }}</div>
+                      {% endif %}
+                    </td>
+                    <td class="small">{{ item.resume.title }}</td>
+                    <td>
+                      <span class="badge bg-{{ item.badge_class }}-subtle text-{{ item.badge_class }} rounded-pill px-2 py-1">
+                        {{ item.overall_score|floatformat:1 }}%
+                      </span>
+                    </td>
+                    <td class="small text-muted">{{ item.analyzed_at|date:"M d, Y" }}</td>
+                    <td class="text-end">
+                      <a href="{% url 'analyzer:analysis_detail' item.pk %}" class="btn btn-sm btn-outline-brand">
+                        Report
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted small">
+            No analyses yet. Click <strong>New Analysis</strong> above to compare a resume against a job description.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="app-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-folder2-open text-primary me-2"></i>Uploaded Resumes</h5>
+          <a href="{% url 'analyzer:upload_resume' %}" class="small text-decoration-none fw-medium">Add new</a>
+        </div>
+        {% if recent_resumes %}
+          <div class="list-group list-group-flush">
+            {% for r in recent_resumes %}
+              <a href="{% url 'analyzer:resume_detail' r.pk %}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                <div class="me-2 text-truncate">
+                  <div class="fw-semibold small text-truncate">{{ r.title }}</div>
+                  <div class="text-muted" style="font-size: 0.76rem;">
+                    <span class="text-uppercase">{{ r.file_type }}</span> &middot; {{ r.extracted_skills|length }} skills &middot; {{ r.uploaded_at|date:"M d" }}
+                  </div>
+                </div>
+                <i class="bi bi-chevron-right text-muted small"></i>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 text-muted small">
+            No resumes uploaded yet.
+            <div class="mt-2">
+              <a href="{% url 'analyzer:upload_resume' %}" class="btn btn-sm btn-outline-brand">Upload PDF/DOCX</a>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if recent_analyses %}
+<script>
+  const trendLabels = {{ chart_labels_json|safe }};
+  const trendScores = {{ chart_scores_json|safe }};
+  const ctx = document.getElementById("scoreTrendChart");
+  if (ctx) {
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: "Overall Match %",
+          data: trendScores,
+          borderColor: "#4f46e5",
+          backgroundColor: "rgba(79, 70, 229, 0.12)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: "#4f46e5"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { callback: v => v + "%" },
+            grid: { color: "#f1f5f9" }
+          },
+          x: { grid: { display: false } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => "Match Score: " + c.parsed.y + "%" } }
+        }
+      }
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

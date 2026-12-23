@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} — Parsed Resume{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <a href="{% url 'analyzer:history' %}" class="small text-decoration-none text-muted">
+        <i class="bi bi-arrow-left me-1"></i>Back to History
+      </a>
+      <h2 class="fw-bold mt-1 mb-1">{{ resume.title }}</h2>
+      <div class="small text-muted">
+        <span class="badge bg-light text-dark border text-uppercase me-1">{{ resume.file_type }}</span>
+        {{ resume.original_filename }} &middot; {{ resume.file_size_kb }} KB &middot;
+        {{ resume.word_count }} words &middot; Uploaded {{ resume.uploaded_at|date:"M d, Y H:i" }}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'analyzer:analyze' %}?resume={{ resume.pk }}" class="btn btn-brand">
+        <i class="bi bi-cpu me-1"></i>Compare with Job Description
+      </a>
+      <form method="post" action="{% url 'analyzer:delete_resume' resume.pk %}" onsubmit="return confirm('Delete this resume and all its analysis reports?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contact & Quick Facts -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="app-card p-3">
+        <div class="small text-muted">Skills Extracted</div>
+        <div class="fs-4 fw-bold text-primary">{{ resume.extracted_skills|length }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="app-card p-3">
+        <div class="small text-muted">Est. Experience</div>
+        <div class="fs-4 fw-bold text-dark">
+          {% if resume.estimated_years_experience is not None %}
+            {{ resume.estimated_years_experience }} yrs
+          {% else %}
+            N/A
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="app-card p-3">
+        <div class="small text-muted">Education Items</div>
+        <div class="fs-4 fw-bold text-success">{{ resume.extracted_education|length }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="app-card p-3">
+        <div class="small text-muted">Certifications</div>
+        <div class="fs-4 fw-bold text-info">{{ resume.extracted_certifications|length }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Details -->
+  {% if resume.contact_info.email or resume.contact_info.phone or resume.contact_info.linkedin or resume.contact_info.github %}
+    <div class="app-card p-3 mb-4 d-flex flex-wrap gap-3 small">
+      {% if resume.contact_info.email %}<span><i class="bi bi-envelope text-primary me-1"></i>{{ resume.contact_info.email }}</span>{% endif %}
+      {% if resume.contact_info.phone %}<span><i class="bi bi-telephone text-primary me-1"></i>{{ resume.contact_info.phone }}</span>{% endif %}
+      {% if resume.contact_info.linkedin %}<span><i class="bi bi-linkedin text-primary me-1"></i>{{ resume.contact_info.linkedin }}</span>{% endif %}
+      {% if resume.contact_info.github %}<span><i class="bi bi-github text-dark me-1"></i>{{ resume.contact_info.github }}</span>{% endif %}
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <!-- Categorized Skills -->
+      <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-tags text-primary me-2"></i>Extracted Technical &amp; Core Skills</h5>
+        {% if resume.categorized_skills %}
+          {% for category, skills in resume.categorized_skills.items %}
+            <div class="mb-3">
+              <div class="small fw-semibold text-muted mb-1">{{ category }}</div>
+              <div>
+                {% for skill in skills %}
+                  <span class="skill-pill skill-neutral">{{ skill }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No recognized skills detected yet. Ensure your resume lists tools and languages clearly.</p>
+        {% endif %}
+      </div>
+
+      <!-- Experience & Projects -->
+      <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-briefcase text-primary me-2"></i>Work Experience</h5>
+        {% if resume.extracted_experience %}
+          <ul class="small mb-0 d-flex flex-column gap-2">
+            {% for item in resume.extracted_experience %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No Experience section detected.</p>
+        {% endif %}
+      </div>
+
+      <div class="app-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-kanban text-primary me-2"></i>Projects</h5>
+        {% if resume.extracted_projects %}
+          <ul class="small mb-0 d-flex flex-column gap-2">
+            {% for item in resume.extracted_projects %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No Projects section detected.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-mortarboard text-primary me-2"></i>Education</h5>
+        {% if resume.extracted_education %}
+          <ul class="small mb-0 d-flex flex-column gap-2">
+            {% for edu in resume.extracted_education %}
+              <li>{{ edu }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No Education entries detected.</p>
+        {% endif %}
+      </div>
+
+      <div class="app-card p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-award text-primary me-2"></i>Certifications</h5>
+        {% if resume.extracted_certifications %}
+          <ul class="small mb-0 d-flex flex-column gap-2">
+            {% for cert in resume.extracted_certifications %}
+              <li>{{ cert }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No Certifications detected.</p>
+        {% endif %}
+      </div>
+
+      <div class="app-card p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Reports Using This Resume</h5>
+        {% if analyses %}
+          <div class="list-group list-group-flush">
+            {% for a in analyses %}
+              <a href="{% url 'analyzer:analysis_detail' a.pk %}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+                <div class="small fw-medium">{{ a.job_description.title }}</div>
+                <span class="badge bg-{{ a.badge_class }}-subtle text-{{ a.badge_class }}">{{ a.overall_score|floatformat:1 }}%</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-2">Not analyzed against any job description yet.</p>
+          <a href="{% url 'analyzer:analyze' %}?resume={{ resume.pk }}" class="btn btn-sm btn-outline-brand">Analyze Now</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Raw Extracted Text -->
+  <div class="app-card p-4 mt-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-code-square text-primary me-2"></i>Extracted Resume Text</h5>
+    <div class="resume-text-box">{{ resume.extracted_text }}</div>
+  </div>
+</div>
+{% endblock %}

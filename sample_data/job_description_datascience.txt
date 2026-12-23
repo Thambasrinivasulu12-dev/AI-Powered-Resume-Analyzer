@@ -1,0 +1,13 @@
+We are looking for a Junior Data Scientist / NLP Engineer with 1-3 years of hands-on experience turning text and structured data into actionable insights.
+
+Responsibilities:
+- Build text preprocessing and NLP pipelines using Python, NLTK, spaCy, and regular expressions.
+- Train and evaluate machine learning models using scikit-learn, XGBoost, and TF-IDF feature engineering.
+- Perform exploratory data analysis and statistical analysis with Pandas and NumPy.
+- Query and aggregate data from MySQL and PostgreSQL databases using SQL.
+- Build interactive visualizations and dashboards using Matplotlib, Seaborn, Plotly, or Power BI.
+- Package and serve ML models through FastAPI or Flask APIs using Docker and Git.
+
+Preferred Qualifications:
+- Familiarity with PyTorch, TensorFlow, Deep Learning, or AWS cloud services.
+- Strong analytical thinking, communication, and teamwork skills.

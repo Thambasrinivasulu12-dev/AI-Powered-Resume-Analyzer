@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}AI-Powered Resume Analyzer — Smart Resume &amp; Job Matching{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5 py-lg-6">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill hero-badge px-3 py-2 mb-3">
+          <i class="bi bi-stars me-1"></i>NLP-Powered Career Intelligence
+        </span>
+        <h1 class="display-5 fw-bold text-dark lh-sm mb-3">
+          Match Your Resume to Any Job Description with Transparent AI Analysis
+        </h1>
+        <p class="lead text-muted mb-4">
+          Upload a PDF or DOCX resume, extract skills, experience, projects, and education
+          using real NLP, and instantly discover your exact match score, missing keywords,
+          and actionable improvements.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if user.is_authenticated %}
+            <a href="{% url 'analyzer:analyze' %}" class="btn btn-brand btn-lg px-4">
+              <i class="bi bi-cpu me-2"></i>Analyze a Resume
+            </a>
+            <a href="{% url 'analyzer:dashboard' %}" class="btn btn-outline-brand btn-lg px-4">
+              Go to Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-brand btn-lg px-4">
+              <i class="bi bi-rocket-takeoff me-2"></i>Create Free Account
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-brand btn-lg px-4">
+              Sign In
+            </a>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small text-muted">
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>PDF &amp; DOCX Support</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Real TF-IDF &amp; NLP Scoring</span>
+          <span><i class="bi bi-check-circle-fill text-success me-1"></i>Private Report History</span>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-preview-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="small text-muted fw-medium">Sample Report Preview</div>
+              <h5 class="fw-bold mb-0">Python Django Developer</h5>
+            </div>
+            <span class="badge bg-success-subtle text-success fs-6 px-3 py-2 rounded-pill">Illustrative View</span>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-medium mb-1">
+              <span>Skill Match (45% weight)</span><span class="text-success">Matched Skills</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-success" style="width: 82%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-medium mb-1">
+              <span>Keyword Coverage (25% weight)</span><span class="text-primary">JD Terms</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-primary" style="width: 74%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-medium mb-1">
+              <span>TF-IDF Similarity (20% weight)</span><span class="text-info">Cosine Vector</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-info" style="width: 66%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-medium mb-1">
+              <span>Structure &amp; Impact (10% weight)</span><span class="text-warning">Completeness</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar bg-warning" style="width: 90%"></div>
+            </div>
+          </div>
+          <hr />
+          <div class="d-flex flex-wrap gap-1">
+            <span class="skill-pill skill-matched"><i class="bi bi-check2"></i>Python</span>
+            <span class="skill-pill skill-matched"><i class="bi bi-check2"></i>Django</span>
+            <span class="skill-pill skill-matched"><i class="bi bi-check2"></i>MySQL</span>
+            <span class="skill-pill skill-missing"><i class="bi bi-x"></i>Docker</span>
+            <span class="skill-pill skill-missing"><i class="bi bi-x"></i>Redis</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="py-5">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything You Need to Optimize Your Resume</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Built on real text extraction, NLTK linguistic processing, regex section detection,
+        and transparent mathematical scoring—never random or hardcoded numbers.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-indigo mb-3"><i class="bi bi-file-earmark-text"></i></div>
+          <h5 class="fw-bold">PDF &amp; DOCX Parsing</h5>
+          <p class="text-muted small mb-0">
+            Extracts text cleanly from multi-page PDFs (PyMuPDF) and Word documents including
+            tables and headers (python-docx) with strict file-type and magic-byte validation.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-cyan mb-3"><i class="bi bi-diagram-3"></i></div>
+          <h5 class="fw-bold">Structured NLP Extraction</h5>
+          <p class="text-muted small mb-0">
+            Automatically identifies technical skills across 9 categories, education qualifications,
+            work experience, projects, certifications, contact details, and estimated tenure.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-emerald mb-3"><i class="bi bi-bullseye"></i></div>
+          <h5 class="fw-bold">Job Description Matching</h5>
+          <p class="text-muted small mb-0">
+            Compares your resume directly against any pasted job description using skill overlap,
+            keyword frequency matching, and TF-IDF cosine similarity.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-amber mb-3"><i class="bi bi-lightbulb"></i></div>
+          <h5 class="fw-bold">Actionable Recommendations</h5>
+          <p class="text-muted small mb-0">
+            Generates prioritized improvement tips directly from missing skills, absent domain
+            keywords, weak action verbs, missing metrics, and structural gaps.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-indigo mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+          <h5 class="fw-bold">Interactive Charts &amp; Export</h5>
+          <p class="text-muted small mb-0">
+            Visualize match scores, component weights, category alignment, and score history
+            trends with Chart.js—plus printable reports and JSON export.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="stat-icon icon-emerald mb-3"><i class="bi bi-shield-lock"></i></div>
+          <h5 class="fw-bold">Secure MySQL Storage</h5>
+          <p class="text-muted small mb-0">
+            Every resume, job description, and report is scoped strictly to your authenticated
+            account and persisted safely in MySQL using Django ORM.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">How It Works</h2>
+      <p class="text-muted">Three simple steps from resume upload to targeted career insights.</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="step-circle mx-auto mb-3">1</div>
+        <h5 class="fw-bold">Upload Your Resume</h5>
+        <p class="text-muted small mb-0">Upload a text-based PDF or DOCX file. Our parser validates and extracts structured sections automatically.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="step-circle mx-auto mb-3">2</div>
+        <h5 class="fw-bold">Paste Job Description</h5>
+        <p class="text-muted small mb-0">Provide the target role title and description. NLP extracts required skills, keywords, and experience cues.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="step-circle mx-auto mb-3">3</div>
+        <h5 class="fw-bold">Review Score &amp; Improve</h5>
+        <p class="text-muted small mb-0">Explore matched vs. missing skills, transparent score math, and prioritized suggestions saved in your history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scoring" class="py-5">
+  <div class="container py-3">
+    <div class="app-card p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5">
+          <h2 class="fw-bold mb-3">Transparent Scoring Formula</h2>
+          <p class="text-muted mb-0">
+            Every match percentage is calculated deterministically from your actual resume text
+            and target job description. If a job description contains no recognized taxonomy skills,
+            the weight is automatically rebalanced across keywords, similarity, and structure.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <div class="fw-bold text-primary fs-4">45%</div>
+                <div class="fw-semibold">Technical &amp; Skill Match</div>
+                <div class="small text-muted">Matched JD skills divided by total extracted JD skills.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <div class="fw-bold text-info fs-4">25%</div>
+                <div class="fw-semibold">Keyword Coverage</div>
+                <div class="small text-muted">Frequency-weighted overlap of top JD terms &amp; bigrams.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <div class="fw-bold text-success fs-4">20%</div>
+                <div class="fw-semibold">TF-IDF Cosine Similarity</div>
+                <div class="small text-muted">Semantic lexical similarity computed with scikit-learn.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-light border h-100">
+                <div class="fw-bold text-warning fs-4">10%</div>
+                <div class="fw-semibold">Structure &amp; Impact</div>
+                <div class="small text-muted">Contact info, sections, metrics, action verbs &amp; length.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
